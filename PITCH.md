@@ -14,7 +14,7 @@ Load, Concreteness Fading); an Opus synthesiser fuses one cited strategy. Opus
 diagnoses and invents; Haiku teaches.
 
 ## Why it scales
-Haiku carries every cheap delivery turn; Opus fires rarely. Authored pedagogy is a
+Haiku carries every delivery turn; Opus fires rarely. Authored pedagogy is a
 cache: written once, reused for every matching mind, so cost falls toward zero as
 the library saturates. Prompt-caching and 50%-off Batch re-diagnosis hold it at
 cents per session; a smarter model sharpens every diagnosis with zero code change.

@@ -3,6 +3,7 @@
     "_comment": "DOCUMENTATION ONLY — never matched or delivered. It shows the shape every authored strategy must have. `strategies` starts EMPTY: the agent authors its first real strategy live, in the find_or_author_strategy code path, the first time Lina hits a frontier no strategy yet covers.",
     "id": "example-retrieval-spacing",
     "mind_state_pattern": "Concept is 'fragile' (recalled correctly once, then lost) for a learner who forgets under time pressure.",
+    "mind_state_signature": ["example-active-misconception-id"],
     "frontier_concept": "some_concept",
     "strategy": "Two or three short, spaced recall prompts on the same idea, each a little harder, with a visual anchor — not one long re-explanation.",
     "grounded_in": [

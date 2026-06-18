@@ -57,6 +57,17 @@ def save_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def mind_state_signature(learner: dict) -> list[str]:
+    """The machine half of the strategy key: the ids of the learner's ACTIVE
+    misconceptions. A strategy is reused only when this signature AND the frontier
+    both match — so "keyed by (mind-state -> frontier)" is true in code, not just in
+    the comment. Different roots at the same frontier never collide."""
+    return sorted(
+        m["id"] for m in learner.get("misconceptions", [])
+        if m.get("status", "active") == "active" and m.get("id")
+    )
+
+
 # Frozen domain knowledge. Lives in the *cached* prompt prefix (see run()), so a
 # tutor turn pays only for the new message, not for re-reading the curriculum.
 CURRICULUM = """\
@@ -277,7 +288,7 @@ def _research_one(client: anthropic.Anthropic, lens: str, frontier: str, mind: s
     return f"### {lens}\n" + "".join(b.text for b in resp.content if b.type == "text").strip()
 
 
-def pedagogy_author(client: anthropic.Anthropic, frontier: str, mind: str) -> dict:
+def pedagogy_author(client: anthropic.Anthropic, frontier: str, mind: str, signature: list[str]) -> dict:
     """Fires only on a pedagogy cache-MISS. Parallel research → Opus synthesiser →
     writes strategies.json. Rare + expensive + amortised forever.
 
@@ -309,6 +320,9 @@ def pedagogy_author(client: anthropic.Anthropic, frontier: str, mind: str) -> di
         }],
     )
     strategy = json.loads("".join(b.text for b in resp.content if b.type == "text"))
+    # Stamp the machine key onto the strategy so future reuse is deterministic, not a
+    # prose-substring guess: this strategy serves exactly this mind-state.
+    strategy["mind_state_signature"] = signature
 
     # Persist: the library grows. Novel mind-states get rarer as it saturates, so
     # per-learner authoring cost FALLS over time — pedagogy as a cache.
@@ -364,14 +378,20 @@ def handle_tool(client: anthropic.Anthropic, name: str, args: dict) -> str:
 
     if name == "find_or_author_strategy":
         frontier = args["frontier_concept"]
+        signature = mind_state_signature(learner)
         store = load_json(STRATEGIES_PATH)
-        # Cache lookup: keyed by (mind-state pattern → frontier concept).
+        # Cache lookup keyed by (mind-state signature → frontier concept) — BOTH must
+        # match. A strategy is reused only when the frontier AND the learner's active
+        # misconceptions line up, so two different minds at the same frontier never
+        # collide and the second learner never silently gets the wrong strategy.
         for s in store["strategies"]:
-            if frontier.lower() in s.get("frontier_concept", "").lower():
+            frontier_match = frontier.lower() in s.get("frontier_concept", "").lower()
+            mind_match = bool(signature) and set(signature) == set(s.get("mind_state_signature", []))
+            if frontier_match and mind_match:
                 return "REUSED a previously-authored strategy:\n" + json.dumps(s, ensure_ascii=False, indent=2)
-        # Cache miss → author a new one live, grounded in parallel research.
+        # Cache miss → author a new one live, grounded in parallel research, for THIS mind.
         mind = json.dumps(learner, ensure_ascii=False, indent=2)
-        strategy = pedagogy_author(client, frontier, mind)
+        strategy = pedagogy_author(client, frontier, mind, signature)
         return "AUTHORED a new strategy (saved for every future learner):\n" + json.dumps(
             strategy, ensure_ascii=False, indent=2
         )
