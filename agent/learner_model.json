@@ -1,0 +1,36 @@
+{
+  "learner": {
+    "name": "Lina",
+    "age": 12,
+    "profile": "dyslexic",
+    "self_belief": "I'm bad at maths"
+  },
+  "modality": "Needs short, concrete, visual input. Minimal text, one idea per step. Long word-heavy explanations raise frustration and shut her down.",
+  "affect": {
+    "confidence": "low",
+    "frustration_triggers": "walls of text; being told the same thing louder; abstract symbols with no picture",
+    "motivators": "honest praise for effort; seeing a thing 'click'; her own intuition being taken seriously"
+  },
+  "current_frontier": "fraction_as_single_quantity — that 3/4 names ONE amount (a point), not two whole numbers",
+  "concepts": {
+    "whole_number_arithmetic": "mastered",
+    "sharing_and_division_intuition": "mastered",
+    "fraction_as_single_quantity": "misconceived",
+    "denominator_as_part_size": "missing",
+    "adding_like_fractions": "fragile",
+    "equivalent_fractions": "missing"
+  },
+  "misconceptions": [
+    {
+      "id": "frac-as-two-wholes",
+      "concept": "fraction_as_single_quantity",
+      "statement": "Reads 3/4 as two separate whole numbers and operates on them independently; computes 3/4 + 1/4 = 4/8.",
+      "hypothesised_root": "No schema for a fraction as a single quantity / point on the number line. Numerator and denominator are treated as two unrelated counts, so she adds across both — the part-size (denominator) is not yet understood as fixed.",
+      "evidence": [
+        "Wrote 3/4 + 1/4 = 4/8 (added numerators AND denominators)."
+      ],
+      "status": "active"
+    }
+  ],
+  "notes": "She understands sharing/division intuitively (split 8 sweets among 4 → 2 each). That intuition is the bridge: a fraction is the result of a share, one amount. Build the new schema from there rather than from symbols."
+}
